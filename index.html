@@ -1,0 +1,1347 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developmental Neurobiology Explorer 2.0</title>
+
+<style>
+:root{
+ --bg:#10151d;--panel:#192330;--panel2:#202d3b;
+ --line:#354456;--text:#edf2f7;--muted:#a1afbd;
+ --red:#e75c5c;--yellow:#e6c451;
+ --green:#25b982;--blue:#438ee5;
+ --purple:#a78bfa;--accent:#73b8f7;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,-apple-system,BlinkMacSystemFont,
+ "Segoe UI",sans-serif;font-size:14px;
+}
+button,select,input{font:inherit}
+button{cursor:pointer;color:inherit}
+header{
+ padding:20px 22px;border-bottom:1px solid var(--line);
+ display:flex;justify-content:space-between;align-items:center;
+ gap:16px;flex-wrap:wrap;
+}
+.brand h1{font-size:21px;margin:0 0 5px}
+.brand p{font-size:12px;color:var(--muted);margin:0}
+.header-label{
+ font-size:10px;letter-spacing:1.5px;color:var(--accent);
+ font-weight:800;
+}
+nav{
+ display:flex;gap:7px;padding:12px 20px;
+ border-bottom:1px solid var(--line);overflow-x:auto;
+}
+nav button{
+ border:1px solid var(--line);background:var(--panel);
+ border-radius:8px;padding:10px 15px;
+ white-space:nowrap;font-size:12px;
+}
+nav button.active{background:#315d87;border-color:#5599d4}
+main{max-width:1450px;margin:auto;padding:20px}
+.view{display:none}
+.view.active{display:block}
+.grid{
+ display:grid;grid-template-columns:minmax(300px,1fr)
+ minmax(320px,1.05fr);gap:17px;align-items:start;
+}
+.panel{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:13px;padding:17px;min-width:0;
+}
+.panel-title{
+ font-size:11px;letter-spacing:1.4px;font-weight:800;
+ color:var(--muted);margin-bottom:15px;
+}
+h2{font-size:22px;margin:0 0 8px}
+h3{font-size:14px;margin:0 0 8px}
+p{line-height:1.65}
+.muted{color:var(--muted)}
+.small{font-size:11px}
+.pyramid-level{
+ display:flex;flex-wrap:wrap;justify-content:center;
+ gap:5px;padding:12px 7px;margin:0 auto 5px;
+ border-radius:7px;
+}
+.pyramid-level h3{
+ width:100%;text-align:center;font-size:12px;
+ letter-spacing:1px;margin:0 0 5px;
+}
+.pyramid-level button{
+ background:#101923bb;border:1px solid #ffffff45;
+ border-radius:5px;padding:8px 9px;
+ font-size:11px;
+}
+.pyramid-level button:hover,.pyramid-level button.active{
+ background:#ffffff35;border-color:white;
+}
+.l4{width:63%;background:#244b77}
+.l3{width:77%;background:#17694f}
+.l2{width:90%;background:#806727}
+.l1{width:100%;background:#813e3e}
+.cns{
+ text-align:center;background:#080b10;
+ border:2px solid #8794a2;padding:15px;
+ font-weight:800;letter-spacing:2px;
+}
+.pyramid-note{
+ font-size:11px;line-height:1.6;color:var(--muted);
+ text-align:center;margin:13px 4px 0;
+}
+.tag{
+ display:inline-block;padding:5px 9px;border-radius:20px;
+ background:#2b4057;color:#c9e3ff;font-size:10px;
+ margin-bottom:10px;
+}
+.info{
+ padding:13px 0;border-top:1px solid var(--line);
+}
+.info h3{color:#9fc9f5;font-size:12px}
+.info p,.info li{font-size:13px;line-height:1.65}
+.info ul{padding-left:19px}
+.callout{
+ padding:12px;background:var(--panel2);
+ border-left:3px solid var(--accent);
+ border-radius:5px;font-size:12px;line-height:1.6;
+}
+.warning{border-left-color:var(--yellow)}
+.mode{
+ display:flex;gap:7px;margin-bottom:15px;
+}
+.mode button{
+ flex:1;background:var(--panel2);border:1px solid var(--line);
+ padding:10px;border-radius:7px;font-size:12px;
+}
+.mode button.selected{background:#315d87}
+.control{
+ display:flex;flex-direction:column;gap:6px;
+ margin:12px 0;
+}
+label{font-size:11px;color:var(--muted);font-weight:700}
+select,input[type=range]{
+ width:100%;background:#101923;color:var(--text);
+ border:1px solid var(--line);border-radius:7px;padding:10px;
+}
+.action{
+ background:#315d87;border:1px solid #5a9bd4;
+ border-radius:7px;padding:10px 14px;font-size:12px;
+}
+.action.secondary{background:var(--panel2);border-color:var(--line)}
+.action:disabled{opacity:.5;cursor:not-allowed}
+.timeline{
+ display:grid;grid-template-columns:repeat(6,minmax(100px,1fr));
+ gap:5px;margin:15px 0;
+}
+.age{
+ border:1px solid var(--line);border-radius:7px;
+ padding:12px 6px;background:var(--panel2);
+ text-align:center;font-size:11px;
+}
+.age.active{background:#315d87;border-color:#8fc5ff}
+.age strong{display:block;font-size:13px;margin-bottom:5px}
+.track{
+ display:grid;grid-template-columns:155px 1fr;
+ gap:10px;padding:12px 0;border-bottom:1px solid var(--line);
+ align-items:center;
+}
+.track-name{font-size:12px;font-weight:700}
+.bar{
+ height:13px;background:#283647;border-radius:10px;
+ overflow:hidden;position:relative;
+}
+.bar span{display:block;height:100%;border-radius:10px}
+.bar-label{font-size:10px;color:var(--muted);margin-top:5px}
+.stage-grid{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:9px;margin-top:12px;
+}
+.stage-card{
+ background:var(--panel2);padding:12px;border-radius:8px;
+ border:1px solid var(--line);
+}
+.stage-card strong{font-size:12px}
+.stage-card p{font-size:11px;color:#cbd5df;margin:7px 0 0}
+.cascade-node{
+ padding:13px;border-radius:8px;text-align:center;
+ margin:6px 0;font-size:12px;
+}
+.cascade-node strong{display:block;margin-bottom:4px}
+.cascade-node span{font-size:11px;opacity:.9}
+.arrow{text-align:center;color:var(--muted);font-size:19px}
+.cascade-list{
+ border-left:2px solid var(--line);
+ margin:10px 0 10px 12px;padding-left:17px;
+}
+.cascade-step{
+ padding:10px 0;border-bottom:1px solid var(--line);
+}
+.cascade-step strong{font-size:12px}
+.cascade-step p{font-size:12px;color:#d2dce6;margin:5px 0}
+.evidence{
+ display:inline-block;border-radius:4px;padding:4px 7px;
+ font-size:9px;font-weight:800;margin:4px 0;
+ background:#284b3d;color:#b5f1d0;
+}
+.evidence.association{background:#51451f;color:#ffe49b}
+.evidence.plausible{background:#49365f;color:#e5d0ff}
+.evidence.limited{background:#573334;color:#ffc6c6}
+.search{
+ width:100%;margin:5px 0 12px;
+}
+.function-list{
+ display:flex;flex-wrap:wrap;gap:6px;
+}
+.function-list button{
+ background:var(--panel2);border:1px solid var(--line);
+ padding:8px 10px;border-radius:6px;font-size:11px;
+}
+.function-list button.active{background:#315d87}
+.ref{
+ display:block;color:#8fc5ff;font-size:11px;
+ line-height:1.6;margin:8px 0;
+ overflow-wrap:anywhere;
+}
+footer{
+ border-top:1px solid var(--line);padding:18px 22px;
+ color:var(--muted);font-size:11px;line-height:1.7;
+}
+.empty{color:var(--muted);font-size:12px;padding:15px 0}
+@media(max-width:800px){
+ main{padding:12px}
+ .grid{grid-template-columns:1fr}
+ .timeline{grid-template-columns:repeat(3,1fr)}
+ .track{grid-template-columns:105px 1fr}
+ header{padding:16px}
+}
+@media(max-width:440px){
+ .timeline{grid-template-columns:repeat(2,1fr)}
+ .stage-grid{grid-template-columns:1fr}
+ .pyramid-level button{font-size:10px;padding:7px}
+}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="brand">
+  <div class="header-label">CLINICAL & PARENT EDUCATION</div>
+  <h1>Developmental Neurobiology Explorer</h1>
+  <p>Neural maturation · Functional integration · Developmental cascades</p>
+ </div>
+ <div class="header-label">VERSION 2.0</div>
+</header>
+
+<nav>
+ <button class="active" data-view="pyramid">Developmental Pyramid</button>
+ <button data-view="timeline">Age Timeline</button>
+ <button data-view="cascade">Developmental Cascade</button>
+ <button data-view="library">Function Library</button>
+ <button data-view="research">Research & Evidence</button>
+</nav>
+
+<main>
+
+<!-- PYRAMID -->
+<section class="view active" id="pyramid">
+ <div class="grid">
+  <div class="panel">
+   <div class="panel-title">FOUR-LEVEL DEVELOPMENTAL FRAMEWORK</div>
+   <div id="pyramidContent"></div>
+   <div class="cns">CENTRAL NERVOUS SYSTEM</div>
+   <p class="pyramid-note">
+    Select a function to explore its neural structures,
+    physiology, maturation trajectory and possible
+    developmental relationships.
+    The pyramid is a conceptual framework, not a validated
+    fixed sequence of neurological development.
+   </p>
+  </div>
+  <div class="panel" id="detail">
+   <div class="tag">WELCOME</div>
+   <h2>Explore developmental functions</h2>
+   <p class="muted">Select any function from the pyramid.</p>
+   <div class="callout">
+    Development involves interacting neural systems.
+    Earlier-developing systems can influence later skills,
+    but development is overlapping, reciprocal and
+    experience-dependent.
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="view" id="timeline">
+ <div class="panel">
+  <div class="panel-title">AGE-RELATED NEURODEVELOPMENT</div>
+  <h2>Developmental maturation timeline</h2>
+  <p class="muted">
+   Select an age band to explore the functions undergoing
+   emergence, rapid development, integration or refinement.
+  </p>
+  <div class="timeline" id="ageButtons"></div>
+  <div id="ageSummary"></div>
+ </div>
+ <div class="panel" style="margin-top:15px">
+  <div class="panel-title">FUNCTIONAL MATURATION TRAJECTORIES</div>
+  <div id="tracks"></div>
+  <p class="small muted">
+   The bars are conceptual representations of broad
+   developmental periods, not quantitative biological
+   maturity scores or clinical cut-offs.
+  </p>
+ </div>
+ <div class="panel" style="margin-top:15px">
+  <div class="panel-title">FUNCTIONS RELEVANT TO SELECTED AGE</div>
+  <div id="ageFunctions"></div>
+ </div>
+</section>
+
+<!-- CASCADE -->
+<section class="view" id="cascade">
+ <div class="panel">
+  <div class="panel-title">DEVELOPMENTAL CASCADE EXPLORER</div>
+  <h2>How one functional difficulty may influence development</h2>
+  <p class="muted">
+   Select a neurological function and the age at which
+   a difficulty is identified. Explore possible effects
+   across subsequent developmental periods.
+  </p>
+  <div class="grid">
+   <div>
+    <div class="control">
+     <label>FUNCTION</label>
+     <select id="cascadeFunction"></select>
+    </div>
+    <div class="control">
+     <label>AGE AT IDENTIFICATION</label>
+     <select id="cascadeAge">
+      <option value="0">Prenatal – Birth</option>
+      <option value="1">0–12 months</option>
+      <option value="2">1–3 years</option>
+      <option value="3" selected>3–6 years</option>
+      <option value="4">6–12 years</option>
+      <option value="5">12–18 years</option>
+     </select>
+    </div>
+    <button class="action" id="runCascade">Explore cascade</button>
+   </div>
+   <div class="callout warning">
+    <strong>Interpretation principle</strong>
+    <p>
+     A functional difficulty does not prove that a
+     downstream problem will occur. The cascade shows
+     possible developmental influences, not inevitable
+     outcomes or a diagnostic prediction.
+    </p>
+   </div>
+  </div>
+ </div>
+ <div class="panel" style="margin-top:15px" id="cascadeResult">
+  <div class="empty">Select a function and age to begin.</div>
+ </div>
+</section>
+
+<!-- FUNCTION LIBRARY -->
+<section class="view" id="library">
+ <div class="panel">
+  <div class="panel-title">DEVELOPMENTAL FUNCTION LIBRARY</div>
+  <h2>Browse all functions</h2>
+  <input class="search" id="functionSearch"
+   placeholder="Search: vestibular, reflex, attention, language...">
+  <div id="libraryContent"></div>
+ </div>
+</section>
+
+<!-- RESEARCH -->
+<section class="view" id="research">
+ <div class="panel">
+  <div class="panel-title">SCIENTIFIC FOUNDATIONS</div>
+  <h2>Research and evidence interpretation</h2>
+  <p>
+   This application combines established developmental
+   neuroscience, physiological mechanisms and clinically
+   relevant developmental associations. It does not claim
+   that the entire pyramid has been validated as a causal
+   hierarchy.
+  </p>
+  <div id="researchContent"></div>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ <strong>EDUCATIONAL DISCLAIMER</strong><br>
+ This application is an educational and clinical reasoning
+ resource. It is not a diagnostic instrument, developmental
+ screening tool or treatment recommendation system.
+ Developmental ages represent broad reference periods.
+ Individual performance varies with health, gestational
+ history, experience, environment and other factors.
+ Persistent, asymmetric, absent or re-emerging neurological
+ signs require appropriate clinical assessment.
+</footer>
+
+<script>
+/* =========================================================
+   DEVELOPMENTAL DATA
+   Age bands:
+   0 = Prenatal to birth
+   1 = 0–12 months
+   2 = 1–3 years
+   3 = 3–6 years
+   4 = 6–12 years
+   5 = 12–18+ years
+========================================================= */
+
+const ages=[
+ {name:"Prenatal – Birth",short:"Prenatal",summary:"Formation of neural structures, early sensory pathways, reflex circuitry and foundational sensorimotor organisation."},
+ {name:"0–12 months",short:"Infancy",summary:"Rapid development of postural control, sensory responsiveness, gaze, reaching, reflex modulation and early multisensory integration."},
+ {name:"1–3 years",short:"Toddler",summary:"Expansion of mobility, language, bilateral coordination, object exploration, motor planning and early executive control."},
+ {name:"3–6 years",short:"Preschool",summary:"Increasing refinement of perceptual-motor skills, oculomotor control, visual-spatial processing, language, attention and early self-regulation."},
+ {name:"6–12 years",short:"School age",summary:"Increasing efficiency in academic learning, complex motor coordination, visual attention, working memory and executive control."},
+ {name:"12–18+ years",short:"Adolescence",summary:"Continued maturation of association networks, cognitive flexibility, self-regulation, complex reasoning and adaptive functioning."}
+];
+
+const levels=[
+ {id:"cognition",name:"COGNITION & INTELLECT",cls:"l4",color:"#438ee5"},
+ {id:"perceptual",name:"PERCEPTUAL-MOTOR",cls:"l3",color:"#25b982"},
+ {id:"sensorimotor",name:"SENSORY-MOTOR",cls:"l2",color:"#e6c451"},
+ {id:"sensory",name:"SENSORY SYSTEMS",cls:"l1",color:"#e75c5c"}
+];
+
+const functions=[
+{
+ id:"tactile",level:"sensory",name:"Tactile Processing",
+ everyday:"Touch and skin sensation",
+ parent:"Touch helps a child recognise textures, locate contact, explore objects and respond to environmental information.",
+ neural:"Cutaneous mechanoreceptors, thermoreceptors and nociceptors; peripheral nerves; dorsal root ganglia; spinal cord; brainstem; thalamus; primary and secondary somatosensory cortices.",
+ mechanism:"Discriminative touch is conveyed predominantly through dorsal column–medial lemniscal pathways. Pain and temperature predominantly use anterolateral pathways. Cortical processing supports localisation, discrimination and integration with body representation.",
+ ages:[
+ "Cutaneous receptors and peripheral pathways develop prenatally.",
+ "Touch responses and sensory discrimination develop rapidly; tactile exploration accompanies reaching and grasping.",
+ "Increasing active exploration and object manipulation refine tactile discrimination.",
+ "Tactile information is increasingly integrated with fine motor skills, object recognition and play.",
+ "Refinement of tactile discrimination and skilled hand use continues.",
+ "Sensory processing remains adaptable throughout life."
+ ],
+ cascade:[
+ "Differences in tactile registration or discrimination may influence object exploration and hand use.",
+ "Reduced or atypical tactile feedback may make manipulation and fine motor learning more demanding.",
+ "Some tasks involving texture, clothing, tools or materials may be less comfortable or efficient.",
+ "Participation may be influenced by the interaction of sensory preferences, task demands and environmental support.",
+ "Functional effects vary; tactile differences do not independently predict academic or psychiatric diagnoses."
+ ],
+ neuralLinks:"Somatosensory cortex ↔ posterior parietal cortex ↔ premotor cortex.",
+ observations:"Tactile discrimination, localisation, response to touch, object recognition without vision, protective responses and task-specific sensory preferences.",
+ evidence:"Established physiology; individual sensory-behaviour relationships are variable.",
+ grade:"established"
+},
+{
+ id:"vestibular",level:"sensory",name:"Vestibular Processing",
+ everyday:"Movement, balance and gravity",
+ parent:"The vestibular system helps a child detect head movement, understand orientation relative to gravity and maintain balance and stable vision during movement.",
+ neural:"Semicircular canals, utricle, saccule, vestibular nerve, vestibular nuclei, cerebellum, ocular motor nuclei, spinal pathways, thalamus and cortical vestibular networks.",
+ mechanism:"Semicircular canals detect angular acceleration; otolith organs detect linear acceleration and head orientation relative to gravity. Vestibular pathways contribute to VOR, vestibulospinal responses, postural control and spatial orientation.",
+ ages:[
+ "Peripheral vestibular structures and central connections develop prenatally; the system is functional at birth.",
+ "Head control, gaze stabilisation, postural reactions, sitting and transitions develop rapidly through multisensory integration.",
+ "Walking and increasingly complex movement provide new vestibular and proprioceptive experiences.",
+ "Balance, locomotor coordination, gaze stability and spatial orientation become more sophisticated.",
+ "Vestibulo-ocular and vestibulospinal performance continues to show age-related refinement; some measures mature into later childhood.",
+ "Some vestibular and postural measures continue to refine through adolescence; there is no single age of complete maturity for all components."
+ ],
+ cascade:[
+ "A peripheral or central vestibular difficulty may affect gaze stabilisation, head-motion tolerance or postural responses.",
+ "If postural stability or movement confidence is affected, opportunities for locomotor exploration may be altered.",
+ "Balance-dependent play, navigation and visually guided movement may become more demanding.",
+ "Some children may experience additional effort with dynamic balance, gaze stabilisation or visually guided classroom activities.",
+ "Persistent vestibular dysfunction may affect participation, mobility or visual comfort. A direct causal pathway to learning disability is not established."
+ ],
+ neuralLinks:"Vestibular nuclei ↔ cerebellum ↔ ocular motor nuclei; vestibulospinal pathways ↔ spinal motor systems; vestibular-thalamocortical networks ↔ spatial processing.",
+ observations:"Age-appropriate balance, head control, gait, gaze stability, VOR, motion sensitivity, postural reactions and dizziness history. Use age-appropriate vestibular tests.",
+ evidence:"Strong physiological basis; developmental associations with motor and cognitive functions; specific learning outcomes are not established as direct consequences.",
+ grade:"association"
+},
+{
+ id:"proprio",level:"sensory",name:"Proprioception",
+ everyday:"Muscle and joint position",
+ parent:"Proprioception helps children sense where their body parts are and how much force or movement they are using without needing to look.",
+ neural:"Muscle spindles, Golgi tendon organs, peripheral afferents, spinal cord, dorsal column pathways, cerebellum, thalamus and somatosensory cortex.",
+ mechanism:"Proprioceptive feedback contributes to joint position sense, movement detection, force regulation and sensorimotor error correction.",
+ ages:[
+ "Receptors and pathways develop prenatally and contribute to fetal movement.",
+ "Proprioceptive input supports early postural control, reaching and body orientation.",
+ "Active movement and object manipulation provide extensive proprioceptive learning.",
+ "Force grading, body awareness and movement calibration become increasingly refined.",
+ "Proprioceptive integration supports increasingly skilled movement, handwriting and sports.",
+ "Refinement continues with experience, practice and changing body dimensions."
+ ],
+ cascade:[
+ "Inefficient proprioceptive feedback may make force grading and joint position estimation less consistent.",
+ "Movement calibration and body awareness may require greater visual monitoring.",
+ "Bilateral coordination, motor planning or postural tasks may be more demanding.",
+ "Fine motor, handwriting or sports performance may be affected in some children.",
+ "Outcomes depend on the nature of the impairment, practice, other sensory inputs and compensation."
+ ],
+ neuralLinks:"Proprioceptive pathways ↔ cerebellum ↔ somatosensory cortex ↔ motor and premotor systems.",
+ observations:"Joint position matching, force grading, movement accuracy, balance with altered visual input and functional motor performance.",
+ evidence:"Established sensory-motor physiology; downstream developmental effects are task-dependent.",
+ grade:"established"
+},
+{
+ id:"visual",level:"sensory",name:"Visual Processing",
+ everyday:"Vision",
+ parent:"Vision supports object recognition, spatial awareness, movement guidance, visual exploration and learning from the environment.",
+ neural:"Retina, optic nerve, optic chiasm, lateral geniculate nucleus, superior colliculus, primary visual cortex, dorsal and ventral visual pathways.",
+ mechanism:"Visual signals travel through parallel pathways. Dorsal-stream networks contribute to spatial processing and visually guided action; ventral-stream networks contribute to object recognition.",
+ ages:[
+ "Visual pathways and retinal structures develop prenatally; visual function is relatively immature at birth.",
+ "Rapid development of fixation, tracking, acuity, contrast sensitivity and visually guided reaching.",
+ "Visual exploration, depth cues and visually guided movement expand with mobility.",
+ "Visual discrimination, spatial processing and eye-hand coordination improve.",
+ "Visual processing becomes increasingly efficient for reading, construction and complex tasks.",
+ "Visual functions continue to refine; refractive and ocular health remain important across life."
+ ],
+ cascade:[
+ "Reduced visual input or visual clarity can limit the quality of information available for exploration.",
+ "Visually guided reaching, object manipulation and navigation may be affected.",
+ "Visual-spatial and eye-hand coordination tasks may become more demanding.",
+ "Reading, copying or classroom participation may be affected depending on the specific visual condition.",
+ "Visual difficulties do not automatically cause dyslexia or intellectual impairment; assess ocular health and visual function."
+ ],
+ neuralLinks:"Retina → thalamus → visual cortex; dorsal stream ↔ parietal action networks; ventral stream ↔ temporal recognition networks.",
+ observations:"Visual acuity, ocular health, alignment, contrast, fields, visual attention, spatial perception and functional visual behaviour.",
+ evidence:"Established visual physiology; downstream effects depend on the specific visual impairment.",
+ grade:"established"
+},
+{
+ id:"auditory",level:"sensory",name:"Auditory Processing",
+ everyday:"Hearing and sound",
+ parent:"Hearing helps children detect environmental sounds, understand speech, communicate and learn through listening.",
+ neural:"Cochlea, auditory nerve, cochlear nuclei, superior olivary complex, inferior colliculus, medial geniculate body and auditory cortex.",
+ mechanism:"Auditory pathways analyse frequency, intensity, timing and spatial information. Language uses additional distributed cortical and subcortical networks.",
+ ages:[
+ "Peripheral auditory structures and central pathways develop prenatally; newborns respond to sound.",
+ "Auditory discrimination, sound localisation and early speech perception develop.",
+ "Rapid language growth and mapping of speech sounds to meaning.",
+ "Increasing phonological awareness, speech comprehension and auditory language.",
+ "Refinement of speech-in-noise processing, phonological skills and classroom listening.",
+ "Language and auditory processing continue to develop with experience and education."
+ ],
+ cascade:[
+ "Hearing impairment can reduce access to spoken language input.",
+ "Reduced access to language input may influence vocabulary and communication development.",
+ "Language and phonological learning demands may be affected.",
+ "Reading and academic participation may be affected depending on hearing and language access.",
+ "Auditory processing concerns require differentiation from hearing loss, language disorder, attention and environmental factors."
+ ],
+ neuralLinks:"Auditory brainstem → thalamus → auditory cortex ↔ language networks.",
+ observations:"Hearing assessment, sound localisation, speech perception, language development and listening in noise.",
+ evidence:"Strong evidence for hearing access and language development; specific auditory processing constructs require careful assessment.",
+ grade:"established"
+},
+{
+ id:"olfactory",level:"sensory",name:"Olfactory Processing",
+ everyday:"Smell",
+ parent:"Smell helps children recognise odours and contributes to food experiences, memory and emotional responses.",
+ neural:"Olfactory epithelium, olfactory bulb, piriform cortex, amygdala, entorhinal cortex and orbitofrontal cortex.",
+ mechanism:"Olfactory receptor neurons project to the olfactory bulb and primary olfactory cortical regions, with connections to memory and emotion networks.",
+ ages:[
+ "Olfactory structures and pathways develop prenatally.",
+ "Newborns can respond to odours; early odour preferences and recognition emerge.",
+ "Olfactory experiences contribute to feeding and environmental recognition.",
+ "Odour identification and learned associations expand.",
+ "Experience and language support increasingly refined odour identification.",
+ "Olfactory function remains experience-dependent."
+ ],
+ cascade:[
+ "Altered smell detection may affect recognition of environmental odours.",
+ "Food-related experiences may be influenced through flavour perception.",
+ "Some children may develop strong preferences or aversions to particular odours.",
+ "Functional consequences are usually context-specific.",
+ "Olfactory differences alone do not establish a general developmental impairment."
+ ],
+ neuralLinks:"Olfactory bulb ↔ piriform cortex ↔ limbic and orbitofrontal networks.",
+ observations:"Odour detection, identification, discrimination and functional impact on eating or safety.",
+ evidence:"Established olfactory pathways; broader developmental cascade evidence is limited.",
+ grade:"limited"
+},
+{
+ id:"gustatory",level:"sensory",name:"Gustatory Processing",
+ everyday:"Taste",
+ parent:"Taste helps children recognise flavours and influences food acceptance and eating experiences.",
+ neural:"Taste buds, cranial nerves VII, IX and X, nucleus of the solitary tract, thalamus, insula and frontal operculum.",
+ mechanism:"Taste information integrates with smell, oral touch, temperature and visceral signals to construct flavour perception.",
+ ages:[
+ "Taste receptors and pathways develop prenatally.",
+ "Newborns demonstrate responses to different taste qualities.",
+ "Food exposure and feeding experiences shape preferences.",
+ "Taste discrimination and food experiences expand.",
+ "Food preferences and flavour learning continue to develop.",
+ "Taste preferences remain modifiable through experience."
+ ],
+ cascade:[
+ "Altered taste sensitivity may influence acceptance of particular foods.",
+ "Feeding experiences may become more restricted or selective.",
+ "Nutrition and participation can be affected in some circumstances.",
+ "Eating-related concerns require assessment of medical, oral-motor, sensory, behavioural and environmental factors.",
+ "Taste differences do not independently predict cognitive or academic outcomes."
+ ],
+ neuralLinks:"Cranial sensory pathways → nucleus of solitary tract → thalamus → insula and frontal operculum.",
+ observations:"Taste preferences, oral sensory responses, feeding history and nutritional impact.",
+ evidence:"Established physiology; wider developmental consequences are context-dependent.",
+ grade:"limited"
+},
+{
+ id:"body",level:"sensorimotor",name:"Body Scheme",
+ everyday:"Body awareness and representation",
+ parent:"Body awareness helps children understand where their body is, how it is positioned and how its parts relate to each other.",
+ neural:"Somatosensory cortex, posterior parietal cortex, premotor cortex, insula, cerebellum and multisensory association networks.",
+ mechanism:"Body representation is continuously updated through integration of visual, tactile, proprioceptive, vestibular and motor information.",
+ ages:[
+ "Early body-related sensory and motor representations develop prenatally.",
+ "Infants begin integrating touch, movement and visual information about their body.",
+ "Active exploration and locomotion expand body-environment mapping.",
+ "Body awareness supports imitation, dressing, drawing and movement planning.",
+ "Body representation becomes more refined for skilled motor and spatial tasks.",
+ "Body representation remains adaptable with experience and changing body dimensions."
+ ],
+ cascade:[
+ "Inefficient body-state estimation may make movement planning less reliable.",
+ "Imitation, reaching and body orientation may require additional effort.",
+ "Motor sequencing and spatial tasks may become more demanding.",
+ "Some self-care, sports or classroom tasks may be affected.",
+ "Body scheme is a distributed construct and cannot be reduced to a single clinical test."
+ ],
+ neuralLinks:"Posterior parietal cortex ↔ somatosensory cortex ↔ premotor and insular networks.",
+ observations:"Body part identification, imitation, movement localisation, functional spatial awareness and bilateral tasks.",
+ evidence:"Strong multisensory neuroscience foundation; specific clinical predictions vary.",
+ grade:"association"
+},
+{
+ id:"reflex",level:"sensorimotor",name:"Reflex Maturity",
+ everyday:"Early automatic movement responses",
+ parent:"Reflexes are automatic responses that support early feeding, protection and movement. Their expression changes as voluntary control and postural responses develop.",
+ neural:"Spinal cord, brainstem, vestibular nuclei, reticular formation, cerebellum and descending cortical pathways.",
+ mechanism:"Reflex responses are influenced by stimulus, posture, age, neurological state and descending modulation. Development is not simply the elimination of all reflexes.",
+ ages:[
+ "Primitive reflexes emerge during gestation and are present in term newborns.",
+ "Many early primitive reflexes diminish during the first 4–6 months; others have different timelines.",
+ "Postural reactions, righting and protective responses develop alongside voluntary movement.",
+ "Neurological examination considers age, symmetry, quality and functional context.",
+ "Primitive reflexes are not expected to dominate typical voluntary movement.",
+ "Re-emergence of primitive reflex signs in adulthood can have neurological significance."
+ ],
+ cascade:[
+ "A reflex response that is unusually persistent, absent or asymmetric may indicate a need for neurological evaluation.",
+ "Depending on the finding, voluntary movement or postural control may be affected.",
+ "Some functional tasks may be more difficult if the reflex response interferes with movement.",
+ "Clinical impact depends on the specific reflex, neurological condition and task.",
+ "Retained reflex findings alone do not establish dyslexia, ADHD, autism or a learning disability."
+ ],
+ neuralLinks:"Spinal and brainstem reflex circuits ↔ descending cortical and subcortical modulation.",
+ observations:"Reflex-specific elicitation, symmetry, strength, age context, associated neurological signs and functional impact.",
+ evidence:"Established developmental neurology for specific reflexes; broad educational and learning claims from retained-reflex theories remain insufficiently established.",
+ grade:"association"
+},
+{
+ id:"filtering",level:"sensorimotor",name:"Sensory Modulation",
+ everyday:"Regulating sensory responses",
+ parent:"The brain regulates how strongly it responds to information from the environment, helping children respond to what matters.",
+ neural:"Thalamus, brainstem reticular formation, sensory cortices, limbic networks, salience and attention systems.",
+ mechanism:"Sensory gain, habituation, arousal regulation, salience detection and attentional selection contribute to sensory modulation.",
+ ages:[
+ "Basic sensory responsiveness and arousal regulation develop prenatally and at birth.",
+ "Habituation and regulation develop through caregiver interaction and experience.",
+ "Increasing environmental exploration creates varied sensory experiences.",
+ "Sensory responses interact with emotional regulation and play.",
+ "Attention and self-regulation become increasingly supported by developing control networks.",
+ "Regulation continues to be shaped by context, experience and maturation."
+ ],
+ cascade:[
+ "Atypical sensory responses may influence comfort and engagement in particular environments.",
+ "Participation in play or exploration may change depending on sensory demands.",
+ "Some children may avoid, seek or have difficulty regulating particular activities.",
+ "Attention and classroom participation may be affected by environmental fit and co-occurring factors.",
+ "Sensory modulation is not a single neural pathway and does not independently explain a diagnosis."
+ ],
+ neuralLinks:"Thalamocortical circuits ↔ brainstem arousal ↔ salience, limbic and attention networks.",
+ observations:"Stimulus-specific responses, habituation, arousal, context, emotional state and functional participation.",
+ evidence:"Established component physiology; clinical constructs and intervention outcomes vary by definition and population.",
+ grade:"association"
+},
+{
+ id:"posture",level:"sensorimotor",name:"Postural Security",
+ everyday:"Postural stability and balance",
+ parent:"Postural stability allows a child to sit, stand, move and use their hands without continually losing balance.",
+ neural:"Vestibular nuclei, cerebellum, reticular formation, vestibulospinal and reticulospinal pathways, somatosensory systems and motor cortex.",
+ mechanism:"Postural control combines sensory feedback with anticipatory and reactive adjustments. Vision, vestibular input and somatosensation are reweighted according to context.",
+ ages:[
+ "Early postural circuitry develops prenatally.",
+ "Head control, trunk control, sitting and protective reactions develop rapidly.",
+ "Standing, walking and balance reactions become more complex.",
+ "Dynamic balance and anticipatory postural adjustments improve.",
+ "Postural strategies become more efficient across varied tasks.",
+ "Balance and postural control continue to refine through adolescence and practice."
+ ],
+ cascade:[
+ "Reduced postural stability may increase the effort needed to maintain a position.",
+ "Hand use and visual exploration may be affected when postural demands are high.",
+ "Play, movement confidence and motor learning opportunities may change.",
+ "Some classroom and sports activities may require additional effort.",
+ "Postural difficulty has many possible causes; it does not establish a vestibular diagnosis."
+ ],
+ neuralLinks:"Vestibular nuclei ↔ cerebellum ↔ reticulospinal and vestibulospinal systems ↔ spinal motor networks.",
+ observations:"Static and dynamic balance, postural transitions, anticipatory control, protective reactions and task effects.",
+ evidence:"Established sensorimotor physiology; downstream effects depend on the cause and context.",
+ grade:"established"
+},
+{
+ id:"bilateral",level:"sensorimotor",name:"Bilateral Coordination",
+ everyday:"Coordinating both sides of the body",
+ parent:"Bilateral coordination helps children use both sides of the body together, such as holding paper while drawing or climbing.",
+ neural:"Corpus callosum, supplementary motor area, premotor cortex, parietal cortex, cerebellum and corticospinal systems.",
+ mechanism:"Bilateral actions require coordination of timing, force, sequencing and complementary roles between limbs.",
+ ages:[
+ "Bilateral neural and motor systems develop prenatally.",
+ "Early symmetrical and asymmetrical limb movements emerge.",
+ "Crawling, climbing and two-handed object use provide coordination experience.",
+ "Bilateral actions and crossing midline become increasingly skilled.",
+ "Complex coordinated actions support handwriting, sports and tool use.",
+ "Bilateral coordination continues to refine through practice and growth."
+ ],
+ cascade:[
+ "Reduced bilateral coordination may make two-handed tasks more demanding.",
+ "Manipulation, climbing and reciprocal movement may be less efficient.",
+ "Some dressing, drawing and construction tasks may require additional practice.",
+ "Handwriting and sports may be affected depending on the specific motor difficulty.",
+ "Bilateral coordination difficulty does not identify a single underlying neural cause."
+ ],
+ neuralLinks:"Interhemispheric networks ↔ supplementary motor area ↔ premotor and cerebellar systems.",
+ observations:"Bimanual tasks, reciprocal movement, crossing midline, rhythm, sequencing and functional hand use.",
+ evidence:"Established motor neuroscience; specific outcomes are task-dependent.",
+ grade:"established"
+},
+{
+ id:"planning",level:"sensorimotor",name:"Motor Planning",
+ everyday:"Planning and sequencing movement",
+ parent:"Motor planning helps children work out how to perform a new action, such as climbing, dressing or learning a new game.",
+ neural:"Posterior parietal cortex, premotor cortex, supplementary motor area, basal ganglia, cerebellum and motor cortex.",
+ mechanism:"Praxis involves action goals, body-state information, movement selection, prediction, sequencing and feedback-based correction.",
+ ages:[
+ "Early motor plans and spontaneous movement develop prenatally.",
+ "Reaching, grasping and postural transitions develop through sensorimotor learning.",
+ "Walking, imitation and object manipulation expand action repertoire.",
+ "Novel action sequencing and complex play develop rapidly.",
+ "Skilled motor planning improves with practice and cognitive-motor integration.",
+ "Planning becomes increasingly flexible and goal-directed."
+ ],
+ cascade:[
+ "Difficulty planning novel movement may make new tasks harder to learn.",
+ "Imitation, sequencing and action transitions may require more support.",
+ "Complex play, self-care and classroom motor tasks may be affected.",
+ "Participation may be influenced by task familiarity, practice and environmental supports.",
+ "Motor planning concerns require differentiation from strength, coordination, comprehension and motivation."
+ ],
+ neuralLinks:"Posterior parietal ↔ premotor ↔ supplementary motor ↔ basal ganglia and cerebellum.",
+ observations:"Ideation, imitation, sequencing, novel movement, task adaptation and functional praxis.",
+ evidence:"Established motor-control networks; diagnostic interpretation requires a broader assessment.",
+ grade:"association"
+},
+{
+ id:"eyehand",level:"perceptual",name:"Eye-Hand Coordination",
+ everyday:"Seeing and guiding hand movement",
+ parent:"Eye-hand coordination allows children to use what they see to guide reaching, catching, drawing and construction.",
+ neural:"Visual cortex, dorsal visual stream, posterior parietal cortex, premotor cortex, cerebellum and motor cortex.",
+ mechanism:"Visual target information is transformed into motor commands and updated through visual and proprioceptive feedback.",
+ ages:[
+ "Early visually guided reaching begins to emerge during infancy.",
+ "Reaching and grasping become increasingly accurate.",
+ "Object manipulation and visually guided play expand.",
+ "Drawing, copying and construction skills develop rapidly.",
+ "Visuomotor control supports handwriting, sports and tool use.",
+ "Skilled visuomotor performance continues to refine with practice."
+ ],
+ cascade:[
+ "Reduced visual-motor accuracy may affect reaching and object manipulation.",
+ "Play and construction activities may require additional effort.",
+ "Drawing, copying and pre-writing may be less efficient.",
+ "Handwriting, sports and practical tasks may be affected depending on the specific impairment.",
+ "Eye-hand coordination reflects multiple systems and cannot be attributed to eye movements alone."
+ ],
+ neuralLinks:"Dorsal visual stream ↔ posterior parietal cortex ↔ premotor and cerebellar networks.",
+ observations:"Reaching accuracy, catching, copying, construction, timing and visual feedback use.",
+ evidence:"Strong physiological basis; specific downstream academic consequences vary.",
+ grade:"established"
+},
+{
+ id:"ocular",level:"perceptual",name:"Oculomotor Control",
+ everyday:"Control of eye movements",
+ parent:"Oculomotor control allows children to hold their gaze, shift between targets, follow moving objects and keep vision stable when their head moves.",
+ neural:"Frontal and parietal eye fields, superior colliculus, cerebellum, pontine and midbrain gaze centres, vestibular nuclei and cranial nerves III, IV and VI.",
+ mechanism:"Saccades reposition gaze; smooth pursuit follows moving targets; fixation maintains gaze; vergence adjusts binocular alignment; VOR stabilises gaze during head movement.",
+ ages:[
+ "Eye movement pathways and ocular motor nuclei develop prenatally. Basic visual and vestibular ocular responses are present around birth.",
+ "Fixation, gaze stability and tracking improve rapidly, especially during the first two years.",
+ "Saccadic and pursuit performance continues to develop; binocular vision and visual attention also change.",
+ "Fixation and saccadic performance continue to refine. Smooth pursuit, vergence and VOR require component-specific age interpretation.",
+ "Visual fixation and saccadic performance generally become more stable and efficient through middle childhood; different components have different trajectories.",
+ "Oculomotor performance continues to depend on visual health, neurological status and task demands; no single age defines maturity for all components."
+ ],
+ cascade:[
+ "A specific difficulty in fixation, saccades, pursuit, vergence or VOR may reduce efficiency of the corresponding visual task.",
+ "Visual exploration, tracking, visually guided reaching or movement may become more demanding.",
+ "Some children may require greater effort during copying, scanning, near work or visual attention tasks.",
+ "Reading and classroom performance may be affected in some children, particularly where a clinically significant visual or binocular disorder is present.",
+ "Oculomotor dysfunction does not cause dyslexia, ADHD or learning disability by itself. Co-occurrence and association do not prove causation."
+ ],
+ neuralLinks:"FEF / PEF ↔ superior colliculus ↔ brainstem gaze centres ↔ ocular motor nuclei; MT/MST ↔ pursuit pathways; vestibular nuclei ↔ VOR; cerebellum calibrates several eye movement systems.",
+ observations:"Fixation, saccades, pursuit, vergence, alignment, VOR, visual acuity, symptoms and functional visual behaviour. Consider comprehensive paediatric eye assessment.",
+ evidence:"Strong evidence for age-related oculomotor development and neural circuitry; downstream learning effects are specific and not deterministic.",
+ grade:"association"
+},
+{
+ id:"postadjust",level:"perceptual",name:"Postural Adjustment",
+ everyday:"Anticipatory and reactive body adjustment",
+ parent:"Children make constant small adjustments to remain balanced when sitting, reaching, walking and playing.",
+ neural:"Cerebellum, vestibular nuclei, reticular formation, motor cortex, basal ganglia and spinal circuits.",
+ mechanism:"Anticipatory postural adjustments prepare the body before movement; reactive adjustments respond to unexpected disturbances.",
+ ages:[
+ "Early postural circuitry develops prenatally.",
+ "Head and trunk control emerge during infancy.",
+ "Standing and walking create new postural demands.",
+ "Anticipatory and reactive adjustments become more refined.",
+ "Postural control adapts to increasingly complex movement tasks.",
+ "Postural strategies continue to refine with growth and experience."
+ ],
+ cascade:[
+ "Inefficient postural adjustments may affect stability before or during movement.",
+ "Reaching and hand use may be less efficient when balance demands are high.",
+ "Complex movement and sports tasks may require additional effort.",
+ "Participation may be affected in tasks requiring simultaneous postural and cognitive demands.",
+ "Postural adjustment is influenced by sensory, motor, musculoskeletal and contextual factors."
+ ],
+ neuralLinks:"Cerebellum ↔ vestibular nuclei ↔ reticulospinal and corticospinal systems.",
+ observations:"Anticipatory control, reactive balance, transitions, reaching and dynamic postural tasks.",
+ evidence:"Established physiology; functional effects are context-dependent.",
+ grade:"established"
+},
+{
+ id:"language",level:"perceptual",name:"Auditory Language Skills",
+ everyday:"Understanding and using language",
+ parent:"Language helps children understand others, communicate ideas, follow instructions and participate in learning.",
+ neural:"Superior temporal cortex, inferior frontal regions, angular gyrus, arcuate fasciculus and distributed auditory-language networks.",
+ mechanism:"Speech perception, phonological processing, lexical access, semantic integration and language production rely on interacting neural systems.",
+ ages:[
+ "Auditory and language-related neural foundations develop prenatally.",
+ "Infants discriminate speech sounds and develop early communication.",
+ "Vocabulary and expressive/receptive language expand rapidly.",
+ "Grammar, narrative, comprehension and phonological awareness develop.",
+ "Language supports reading comprehension, learning and classroom communication.",
+ "Language and literacy continue to develop through education and experience."
+ ],
+ cascade:[
+ "Reduced access to language input or impaired language processing may affect communication.",
+ "Vocabulary, comprehension and instruction-following may be affected.",
+ "Phonological awareness and early literacy may require additional support.",
+ "Academic learning may be affected where language demands are high.",
+ "Language difficulty has multiple causes and requires hearing, language, cognitive and educational assessment."
+ ],
+ neuralLinks:"Auditory cortex ↔ temporal language networks ↔ frontal language and executive systems.",
+ observations:"Receptive and expressive language, phonology, comprehension, narrative, hearing and functional communication.",
+ evidence:"Strong evidence for language development and distributed neural systems.",
+ grade:"established"
+},
+{
+ id:"spatial",level:"perceptual",name:"Visual-Spatial Perception",
+ everyday:"Understanding space, position and shape",
+ parent:"Visual-spatial skills help children understand where objects are, how shapes fit together and how to navigate their environment.",
+ neural:"Occipital visual cortex, posterior parietal cortex, intraparietal sulcus, hippocampal networks and frontal association regions.",
+ mechanism:"Spatial processing integrates visual, vestibular, proprioceptive and memory-based representations.",
+ ages:[
+ "Early spatial and sensory representations develop prenatally and in infancy.",
+ "Reaching and locomotion provide spatial learning experiences.",
+ "Navigation, shape recognition and spatial play expand.",
+ "Mental transformation, construction and spatial language improve.",
+ "Spatial reasoning supports geometry, mathematics, navigation and construction.",
+ "Complex spatial reasoning continues to develop with experience."
+ ],
+ cascade:[
+ "Difficulty integrating spatial information may affect navigation or object relationships.",
+ "Construction, puzzles and visually guided movement may be more demanding.",
+ "Copying, shape organisation and spatial tasks may require more effort.",
+ "Some mathematics and practical tasks may be affected depending on the specific skill.",
+ "Visual-spatial differences do not automatically imply a general cognitive deficit."
+ ],
+ neuralLinks:"Dorsal visual stream ↔ posterior parietal networks ↔ hippocampal and frontal association systems.",
+ observations:"Spatial orientation, copying, construction, mental rotation, navigation and spatial memory.",
+ evidence:"Strong neuroscience foundation; academic outcomes are influenced by many other factors.",
+ grade:"association"
+},
+{
+ id:"attention",level:"perceptual",name:"Attention Functions",
+ everyday:"Focusing, selecting and shifting attention",
+ parent:"Attention helps children select relevant information, stay engaged and shift focus when needed.",
+ neural:"Prefrontal cortex, posterior parietal cortex, anterior cingulate, thalamus, basal ganglia and brainstem arousal systems.",
+ mechanism:"Alerting, orienting, selective attention, sustained engagement and executive control arise from interacting distributed networks.",
+ ages:[
+ "Early orienting and arousal systems are present in infancy.",
+ "Attention becomes increasingly coordinated with movement, objects and caregiver interaction.",
+ "Joint attention, shifting and early inhibitory control develop.",
+ "Selective attention and sustained engagement improve, with substantial individual variation.",
+ "Executive attention, working memory and task control become increasingly efficient.",
+ "Prefrontal and association networks continue to refine through adolescence and young adulthood."
+ ],
+ cascade:[
+ "Sensory, sleep, language or arousal difficulties may influence attentional engagement.",
+ "Task persistence and shifting may be affected by developmental demands.",
+ "Classroom tasks may expose difficulties that were less apparent in play.",
+ "Working memory and executive demands increase, potentially revealing previously compensated difficulties.",
+ "Attention problems have multiple possible causes and do not identify ADHD without appropriate diagnostic assessment."
+ ],
+ neuralLinks:"Frontoparietal networks ↔ anterior cingulate ↔ thalamic and subcortical arousal systems.",
+ observations:"Alertness, orienting, sustained and selective attention, shifting, inhibition, task variability and context.",
+ evidence:"Strong evidence for distributed attention networks and developmental change; causal links from individual sensory deficits are not established.",
+ grade:"association"
+},
+{
+ id:"learning",level:"cognition",name:"Learning and Academic Skills",
+ everyday:"Learning, remembering and applying information",
+ parent:"Learning involves understanding, remembering and applying information at home, school and in everyday life.",
+ neural:"Hippocampus, medial temporal lobe, prefrontal cortex, parietal association cortex and distributed cortical networks.",
+ mechanism:"Learning involves encoding, consolidation, retrieval, attention, feedback and experience-dependent synaptic plasticity.",
+ ages:[
+ "Early learning and experience-dependent plasticity begin prenatally and in infancy.",
+ "Learning occurs through sensory, motor, social and caregiver interaction.",
+ "Symbolic play, language and memory expand rapidly.",
+ "Pre-academic concepts, early literacy and numeracy emerge.",
+ "Formal academic learning places increasing demands on language, attention, memory and executive systems.",
+ "Abstract reasoning, metacognition and specialised knowledge continue developing."
+ ],
+ cascade:[
+ "Difficulties in prerequisite skills may make particular learning tasks more demanding.",
+ "Language, memory, attention and motor experiences contribute to learning opportunities.",
+ "Specific academic tasks may reveal weaknesses that were previously compensated.",
+ "Learning difficulty requires assessment of the actual academic skill, cognition, language, sensory access, instruction and environment.",
+ "No single lower-level sensory or motor finding establishes the cause of a learning disability."
+ ],
+ neuralLinks:"Hippocampal memory systems ↔ prefrontal control ↔ distributed association networks.",
+ observations:"Memory, language, academic attainment, learning rate, generalisation, attention and educational opportunity.",
+ evidence:"Strong evidence for distributed learning systems; individual developmental cascade requires careful assessment.",
+ grade:"established"
+},
+{
+ id:"behavior",level:"cognition",name:"Behavioural Regulation",
+ everyday:"Managing emotional and behavioural responses",
+ parent:"Behaviour reflects how children respond to needs, emotions, expectations and their environment.",
+ neural:"Prefrontal cortex, amygdala, anterior cingulate, striatum, hypothalamus and brainstem regulatory systems.",
+ mechanism:"Behaviour emerges from interactions among emotional processing, reward, motivation, inhibition, learning, arousal and environmental contingencies.",
+ ages:[
+ "Foundational arousal and emotional responses are present early.",
+ "Co-regulation with caregivers supports emerging regulation.",
+ "Language, play and social experience support early self-regulation.",
+ "Inhibitory control and emotional regulation develop, with substantial variability.",
+ "More complex self-monitoring and rule-based behaviour emerge.",
+ "Self-regulation and cognitive control continue to mature into adulthood."
+ ],
+ cascade:[
+ "Sensory discomfort, communication difficulty or poor sleep may influence behaviour in context.",
+ "Limited self-regulation may affect transitions and participation.",
+ "Social, play and classroom demands increase.",
+ "Executive and emotional demands become more complex.",
+ "Behaviour is not a direct readout of a single neurological level and must be understood in context."
+ ],
+ neuralLinks:"Prefrontal control ↔ limbic and salience networks ↔ striatal and hypothalamic systems.",
+ observations:"Antecedents, triggers, emotional regulation, communication, motivation, sleep and environmental demands.",
+ evidence:"Strong evidence for distributed regulation networks; individual behavioural causes are multifactorial.",
+ grade:"association"
+},
+{
+ id:"daily",level:"cognition",name:"Daily Living Activities",
+ everyday:"Everyday independence and adaptive functioning",
+ parent:"Daily living skills include dressing, eating, organising belongings, following routines and participating in home and community life.",
+ neural:"Distributed frontoparietal networks, basal ganglia, cerebellum, sensory and motor systems, language and memory networks.",
+ mechanism:"Adaptive activities combine sequencing, initiation, motor execution, memory, attention, problem-solving and environmental adaptation.",
+ ages:[
+ "Foundations of feeding, bonding and early regulation develop in infancy.",
+ "Participation in feeding, dressing and simple routines begins.",
+ "Increasing independence in self-care and simple routines.",
+ "More complex dressing, hygiene, play and routine participation.",
+ "Greater independence in school, home and community tasks.",
+ "Adaptive functioning continues to develop with education, experience and environmental support."
+ ],
+ cascade:[
+ "A difficulty in one component may make an everyday task less efficient.",
+ "Motor, sensory, language or memory needs may affect participation.",
+ "More complex self-care and routine demands may expose difficulties.",
+ "Independence may require additional support or adaptations.",
+ "Adaptive functioning should be assessed directly in everyday settings, not inferred from one neurological test."
+ ],
+ neuralLinks:"Distributed cognitive, motor, sensory and executive networks.",
+ observations:"Self-care, dressing, feeding, organisation, routines, community participation and support requirements.",
+ evidence:"Strong evidence for multifactorial adaptive functioning.",
+ grade:"established"
+}
+];
+
+/* =========================================================
+   REFERENCES
+========================================================= */
+
+const references=[
+ {
+ title:"Sydnor et al. (2021) — Neurodevelopment of the Association Cortices",
+ url:"https://pmc.ncbi.nlm.nih.gov/articles/PMC8448958/",
+ note:"Primary sensory-motor and association cortex development."
+ },
+ {
+ title:"Sydnor et al. (2023) — Hierarchical Functional System Development Supports Executive Function",
+ url:"https://pmc.ncbi.nlm.nih.gov/articles/PMC9851999/",
+ note:"Developmental network hierarchy and executive function."
+ },
+ {
+ title:"Adolph & Hoch (2019) — Motor Development: Embodied, Embedded, Enculturated, and Enabling",
+ url:"https://doi.org/10.1146/annurev-psych-010418-102836",
+ note:"Motor development and developmental cascades."
+ },
+ {
+ title:"Development of Oculomotor Control Throughout Childhood (2022)",
+ url:"https://pmc.ncbi.nlm.nih.gov/articles/PMC9728493/",
+ note:"Multicentre study of 802 children; fixation and saccadic development."
+ },
+ {
+ title:"American Academy of Audiology — Pediatric Vestibular Assessment",
+ url:"https://pmc.ncbi.nlm.nih.gov/articles/PMC12648152/",
+ note:"Pediatric vestibular examination and maturation."
+ },
+ {
+ title:"Appropriate Vestibular Stimulation in Children and Adolescents (2023)",
+ url:"https://pmc.ncbi.nlm.nih.gov/articles/PMC10814320/",
+ note:"Vestibular pathways, reflexes and development."
+ },
+ {
+ title:"Vestibulo-ocular Reflex and Balance Maturation in Healthy Children",
+ url:"https://pubmed.ncbi.nlm.nih.gov/19893301/",
+ note:"Age-related changes in vestibular and postural function."
+ },
+ {
+ title:"Newborn Reflexes — American Academy of Pediatrics",
+ url:"https://www.healthychildren.org/english/ages-stages/baby/pages/newborn-reflexes.aspx",
+ note:"Approximate clinical disappearance ages of selected infant reflexes."
+ },
+ {
+ title:"Primitive Reflexes: Comprehensive Neurological Assessment Across the Lifespan",
+ url:"https://www.ncbi.nlm.nih.gov/books/NBK554606/",
+ note:"Reflexes and neurological assessment."
+ },
+ {
+ title:"MedlinePlus — Infant and Newborn Development",
+ url:"https://medlineplus.gov/ency/article/002004.htm",
+ note:"General infant developmental milestones."
+ }
+];
+
+/* =========================================================
+   APPLICATION LOGIC
+========================================================= */
+
+let selectedFunction=null;
+let selectedMode="parent";
+let selectedAge=3;
+
+const $=id=>document.getElementById(id);
+const escapeHTML=s=>String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+function getFunction(id){
+ return functions.find(f=>f.id===id);
+}
+function levelName(id){
+ return levels.find(l=>l.id===id)?.name||id;
+}
+function evidenceName(grade){
+ return {
+  established:"ESTABLISHED PHYSIOLOGY",
+  association:"ASSOCIATION / CONTEXT-DEPENDENT",
+  limited:"LIMITED DEVELOPMENTAL EVIDENCE"
+ }[grade]||"EVIDENCE VARIES";
+}
+
+function renderPyramid(){
+ const root=$("pyramidContent");
+ root.innerHTML="";
+ levels.forEach(level=>{
+  const group=document.createElement("div");
+  group.className="pyramid-level "+level.cls;
+  const title=document.createElement("h3");
+  title.textContent=level.name;
+  group.appendChild(title);
+
+  functions.filter(f=>f.level===level.id).forEach(f=>{
+   const b=document.createElement("button");
+   b.textContent=f.name;
+   b.dataset.id=f.id;
+   b.onclick=()=>showDetail(f.id);
+   group.appendChild(b);
+  });
+  root.appendChild(group);
+ });
+}
+
+function section(title,body){
+ return `<div class="info"><h3>${title}</h3><p>${body}</p></div>`;
+}
+
+function showDetail(id){
+ const f=getFunction(id);
+ if(!f)return;
+ selectedFunction=id;
+ document.querySelectorAll(".pyramid-level button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.id===id);
+ });
+ const explanation=selectedMode==="parent"?f.parent:f.mechanism;
+ $("detail").innerHTML=`
+  <span class="tag">${escapeHTML(levelName(f.level))}</span>
+  <h2>${escapeHTML(f.name)}</h2>
+  <p class="muted">${escapeHTML(f.everyday)}</p>
+  ${section("What is this function?",escapeHTML(explanation))}
+  ${section("Neural structures",escapeHTML(f.neural))}
+  ${section("Physiological mechanisms",escapeHTML(f.mechanism))}
+  ${section("How it develops",escapeHTML(f.ages.join(" ")))}
+  ${section("Clinical observations",escapeHTML(f.observations))}
+  ${section("Relationship to other functions",escapeHTML(f.neuralLinks))}
+  <div class="info">
+   <h3>Potential developmental cascade</h3>
+   <ul>${f.cascade.map(x=>`<li>${escapeHTML(x)}</li>`).join("")}</ul>
+  </div>
+  <div class="callout warning">
+   <strong>Evidence interpretation</strong><br>
+   ${escapeHTML(f.evidence)}
+   <br><span class="evidence ${f.grade}">${evidenceName(f.grade)}</span>
+  </div>
+  <div style="margin-top:13px;display:flex;gap:7px;flex-wrap:wrap">
+   <button class="action" onclick="goCascade('${f.id}')">Explore cascade</button>
+   <button class="action secondary" onclick="goTimeline('${f.id}')">View age timeline</button>
+  </div>
+ `;
+}
+
+function renderMode(){
+ const detail=$("detail");
+ if(selectedFunction)showDetail(selectedFunction);
+}
+
+function renderAgeButtons(){
+ $("ageButtons").innerHTML=ages.map((a,i)=>`
+  <button class="age ${i===selectedAge?"active":""}" data-age="${i}">
+   <strong>${a.short}</strong>${a.name}
+  </button>`).join("");
+ document.querySelectorAll(".age").forEach(b=>{
+  b.onclick=()=>selectAge(Number(b.dataset.age));
+ });
+}
+
+function selectAge(i){
+ selectedAge=i;
+ renderAgeButtons();
+ renderAgeSummary();
+ renderTracks();
+ renderAgeFunctions();
+}
+
+function renderAgeSummary(){
+ const a=ages[selectedAge];
+ $("ageSummary").innerHTML=`
+  <div class="callout">
+   <strong>${a.name}</strong><br>${a.summary}
+  </div>`;
+}
+
+function renderTracks(){
+ const groups=[
+  {name:"Sensory systems",ids:["tactile","vestibular","proprio","visual","auditory","olfactory","gustatory"]},
+  {name:"Sensory-motor",ids:["body","reflex","filtering","posture","bilateral","planning"]},
+  {name:"Perceptual-motor",ids:["eyehand","ocular","postadjust","language","spatial","attention"]},
+  {name:"Cognition",ids:["learning","behavior","daily"]}
+ ];
+ $("tracks").innerHTML=groups.map(g=>`
+  <div class="info"><h3>${g.name}</h3>
+   ${g.ids.map(id=>{
+    const f=getFunction(id);
+    const progress=[15,35,55,70,85,95][selectedAge];
+    return `<div class="track">
+      <div class="track-name">${escapeHTML(f.name)}</div>
+      <div>
+       <div class="bar"><span style="width:${progress}%;background:${levels.find(l=>l.id===f.level).color}"></span></div>
+       <div class="bar-label">${escapeHTML(f.ages[selectedAge])}</div>
+      </div>
+     </div>`;
+   }).join("")}
+  </div>`).join("");
+}
+
+function renderAgeFunctions(){
+ $("ageFunctions").innerHTML=`
+  <div class="function-list">
+   ${functions.map(f=>`
+    <button onclick="showDetail('${f.id}')">${escapeHTML(f.name)}</button>
+   `).join("")}
+  </div>
+  <p class="small muted">
+   Select a function to see its age-specific developmental description.
+   All functions remain active across multiple age periods.
+  </p>`;
+}
+
+function renderCascadeOptions(){
+ $("cascadeFunction").innerHTML=functions.map(f=>
+  `<option value="${f.id}">${escapeHTML(f.name)} — ${escapeHTML(levelName(f.level))}</option>`
+ ).join("");
+}
+
+function goCascade(id){
+ $("cascadeFunction").value=id;
+ document.querySelector('[data-view="cascade"]').click();
+ runCascade();
+}
+function goTimeline(id){
+ const f=getFunction(id);
+ document.querySelector('[data-view="timeline"]').click();
+ selectAge(3);
+}
+
+function runCascade(){
+ const f=getFunction($("cascadeFunction").value);
+ const start=Number($("cascadeAge").value);
+ const stages=[
+  {name:"Prenatal – Birth",color:"#813e3e"},
+  {name:"0–12 months",color:"#9a4a42"},
+  {name:"1–3 years",color:"#806727"},
+  {name:"3–6 years",color:"#17694f"},
+  {name:"6–12 years",color:"#244b77"},
+  {name:"12–18+ years",color:"#60447f"}
+ ];
+ const ageDescriptions=[
+  "Neural structures and pathways are developing; prenatal factors may influence early organisation.",
+  "Early sensory, motor and regulatory functions are rapidly developing.",
+  "Mobility, language, exploration and early motor planning expand.",
+  "Perceptual-motor, language and early cognitive demands increase.",
+  "Academic, social and executive demands become more complex.",
+  "Higher-order reasoning, self-regulation and association networks continue to mature."
+ ];
+ const steps=f.cascade.slice();
+ $("cascadeResult").innerHTML=`
+  <div class="tag">${escapeHTML(levelName(f.level))}</div>
+  <h2>${escapeHTML(f.name)}: developmental cascade</h2>
+  <p class="muted">Difficulty identified at: <strong>${escapeHTML(ages[start].name)}</strong></p>
+  <div class="cascade-node" style="background:#813e3e">
+   <strong>INITIAL FUNCTIONAL DIFFICULTY</strong>
+   <span>${escapeHTML(f.name)} · ${escapeHTML(f.everyday)}</span>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="callout">
+   <strong>Relevant neural systems</strong><br>
+   ${escapeHTML(f.neural)}
+   <br><br><strong>Physiology</strong><br>
+   ${escapeHTML(f.mechanism)}
+  </div>
+  <h3 style="margin-top:20px">Potential downstream developmental influences</h3>
+  <div class="cascade-list">
+   ${ages.map((a,i)=>{
+    if(i<start)return "";
+    const idx=Math.min(i-start,steps.length-1);
+    return `<div class="cascade-step">
+      <strong>${a.name}</strong>
+      <div class="small muted">${ageDescriptions[i]}</div>
+      <p>${escapeHTML(steps[idx])}</p>
+     </div>`;
+   }).join("")}
+  </div>
+  <div class="info">
+   <h3>Neural relationships</h3>
+   <p>${escapeHTML(f.neuralLinks)}</p>
+  </div>
+  <div class="callout warning">
+   <strong>Important evidence limitation</strong><br>
+   ${escapeHTML(f.evidence)}
+   <br><br>
+   The developmental cascade represents possible functional influences.
+   It does not establish that the initial difficulty caused a later
+   developmental or learning condition. Outcomes may be altered by
+   compensation, intervention, environment, other neural systems
+   and individual developmental variation.
+  </div>
+ `;
+}
+
+function renderLibrary(){
+ const q=$("functionSearch").value.toLowerCase();
+ $("libraryContent").innerHTML=levels.map(l=>{
+  const list=functions.filter(f=>f.level===l.id&&
+   (f.name+" "+f.everyday+" "+f.neural).toLowerCase().includes(q));
+  if(!list.length)return "";
+  return `<div class="info">
+   <h3>${l.name}</h3>
+   <div class="function-list">
+    ${list.map(f=>`<button onclick="showDetail('${f.id}');document.querySelector('[data-view=pyramid]').click()">${escapeHTML(f.name)}</button>`).join("")}
+   </div></div>`;
+ }).join("")||'<div class="empty">No matching functions.</div>';
+}
+
+function renderResearch(){
+ $("researchContent").innerHTML=references.map(r=>`
+  <div class="info">
+   <strong style="font-size:12px">${escapeHTML(r.title)}</strong>
+   <p class="small muted">${escapeHTML(r.note)}</p>
+   <a class="ref" href="${r.url}" target="_blank" rel="noopener">${escapeHTML(r.url)}</a>
+  </div>`).join("")+
+  `<div class="callout warning">
+   <strong>How to interpret the evidence grades</strong>
+   <ul>
+    <li><b>Established physiology:</b> Neural structures and mechanisms are well described.</li>
+    <li><b>Association / context-dependent:</b> Relationships have research support, but do not establish causation for an individual child.</li>
+    <li><b>Limited developmental evidence:</b> A proposed downstream relationship requires more research.</li>
+   </ul>
+   Evidence labels in this prototype are broad editorial classifications,
+   not formal GRADE assessments or systematic-review ratings.
+  </div>`;
+}
+
+function renderNavigation(){
+ document.querySelectorAll("nav button").forEach(b=>{
+  b.onclick=()=>{
+   document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+   document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
+   b.classList.add("active");
+   $(b.dataset.view).classList.add("active");
+  };
+ });
+}
+
+function initialise(){
+ renderNavigation();
+ renderPyramid();
+ renderAgeButtons();
+ renderAgeSummary();
+ renderTracks();
+ renderAgeFunctions();
+ renderCascadeOptions();
+ renderLibrary();
+ renderResearch();
+ $("cascadeFunction").value="ocular";
+ $("cascadeAge").value="3";
+ $("runCascade").onclick=runCascade;
+ $("functionSearch").oninput=renderLibrary;
+}
+initialise();
+</script>
+</body>
+</html>
